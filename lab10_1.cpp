@@ -1,27 +1,51 @@
-#include<iostream>
+#include <iostream>
+#include <fstream>
+#include <cmath>
+#include <iomanip>
+#include <sstream>
 using namespace std;
 
+// ฟังก์ชันตัดเลข 0 ท้ายกรณีไม่จำเป็น เช่น 0.550 → 0.55
+string trimZeros(double value, int precision = 3){
+    stringstream ss;
+    ss << fixed << setprecision(precision) << value;
+    string s = ss.str();
+
+    // ลบ 0 ด้านท้าย
+    while(s.back() == '0') s.pop_back();
+    // ถ้าบรรจบกับจุดทศนิยมให้ลบจุดออกด้วย
+    if(s.back() == '.') s.pop_back();
+    return s;
+}
+
 int main(){
-	int count[5] = {}; //Declare array count for counting A,B,C,D,F and initialize all element = 0
-	cout << "Please input grade of each student (A-F) or input 0 to exit.";
-	do{
-		cout << "Student [" << "]: ";
-		cin >> grade; //The loop must be terminated when grade = '0'
-		if(true) // if grade is A
-			//Do something
-		}else if(true) // if grade is B
-			//Do something
-		//and so on ... for grade = C, D, F	
-		}else{ // grade is wrong input
-			//Do something
-		} 
-	}while(true);
-	
-	
-	cout << "In total ? students.";
-	cout << "A = " << count[0] <<", ";
-	cout << "B = " << count[1] <<", ";	
-	//	and so on ... for grade = C, D, F	
-	
-	return 0;
+    ifstream file("score.txt");
+    if(!file){
+        cout << "Cannot open file." << endl;
+        return 0;
+    }
+
+    double x, sum = 0, sumSq = 0;
+    int N = 0;
+
+    while(file >> x){
+        sum += x;
+        sumSq += x * x;
+        N++;
+    }
+    file.close();
+
+    if(N == 0){
+        cout << "No data." << endl;
+        return 0;
+    }
+
+    double mean = sum / N;
+    double stddev = sqrt((sumSq / N) - pow(mean, 2));
+
+    cout << "Number of data = " << N << endl;
+    cout << "Mean = " << trimZeros(mean) << endl;                 // mean auto format
+    cout << "Standard deviation = " << fixed << setprecision(3) << stddev << endl;
+
+    return 0;
 }
